@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Disease Prediction</title>
+<meta name="description" content="Educational machine learning demo that estimates heart disease probability.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav wrap">
+  <a class="brand" href="#top"><span aria-hidden="true">♥</span> CardioCheck</a>
+  <nav aria-label="Main"><a href="#check">Assessment</a><a href="#how">How it works</a><a href="#model">Model</a></nav>
+</header>
+<main id="top">
+  <section class="hero wrap">
+    <div>
+      <span class="badge">Machine Learning Powered</span>
+      <h1>Heart Disease Prediction</h1>
+      <p class="lead">AI-powered heart health risk assessment using Machine Learning.</p>
+      <p>Enter a patient’s clinical measurements and see the probability the trained model returns. Built for learning, not diagnosis.</p>
+      <a class="btn" href="#check">Check Your Heart Health</a>
+    </div>
+    <div class="monitor" aria-hidden="true">
+      <div class="heart">♥</div>
+      <svg viewBox="0 0 400 120"><path pathLength="100" d="M0 70H80l15-12 15 12h25l10 12 18-72 18 92 14-32h35q18-30 36 0h134"/></svg>
+    </div>
+  </section>
+
+  <section id="check" class="wrap">
+    <h2>Patient information</h2>
+    <p>All fields are required. Select ? for an explanation of a term.</p>
+    <form id="form" class="card" novalidate>
+      <div id="fields" class="grid"></div>
+      <p id="error" class="alert" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="btn" id="submit">Get prediction</button>
+        <button type="reset" class="btn ghost" id="clear">Clear form</button>
+      </div>
+    </form>
+
+    <div id="result" class="card result" aria-live="polite" tabindex="-1" hidden>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" pathLength="100"/></svg>
+        <strong id="percent"></strong>
+      </div>
+      <div>
+        <h3 id="title"></h3>
+        <p id="explain"></p>
+        <dl>
+          <div><dt>Probability</dt><dd id="prob"></dd></div>
+          <div><dt>Model threshold</dt><dd id="threshold"></dd></div>
+          <div><dt>Prediction class</dt><dd id="class"></dd></div>
+        </dl>
+        <p><small>This result does not confirm or rule out heart disease. Speak to a doctor about any health concern.</small></p>
+        <button type="button" class="btn" id="again">Test Another Patient</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="wrap">
+    <h2>How it works</h2>
+    <ol class="cols">
+      <li><h3>Enter the data</h3><p>Fill in the 11 patient fields.</p></li>
+      <li><h3>Send to the model</h3><p>The values go to a FastAPI service that runs the trained pipeline.</p></li>
+      <li><h3>Read the result</h3><p>The probability is compared with the model’s threshold to give class 0 or 1.</p></li>
+    </ol>
+  </section>
+
+  <section id="model" class="wrap">
+    <h2>About the machine learning model</h2>
+    <p>A scikit-learn Logistic Regression pipeline encodes the categorical values and scales the numeric ones. The form collects 11 inputs; the current model uses 10 of them. Fasting blood sugar is sent to the API but does not affect the prediction.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>Features</h2>
+    <ul class="cols">
+      <li><h3>Live predictions</h3><p>Every result comes from the model’s API response.</p></li>
+      <li><h3>Input checks</h3><p>Out-of-range or missing values are flagged before sending.</p></li>
+      <li><h3>Works on any screen</h3><p>Layout adapts to phones, tablets and desktops.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="card disclaimer">
+      <h2>Medical disclaimer</h2>
+      <p>This is an educational machine learning demonstration, not a medical diagnostic service. It is not a substitute for professional advice. If you have chest pain, trouble breathing or fainting, contact emergency services immediately.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">CardioCheck, a university machine learning portfolio project.</div></footer>
+<script src="script.js"></script>
+</body>
+</html>
