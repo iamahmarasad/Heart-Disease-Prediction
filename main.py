@@ -1,36 +1,44 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel,Field
+from pydantic import BaseModel, Field
 from typing import Literal
+from contextlib import asynccontextmanager
 import joblib
 import pandas as pd
-from contextlib import asynccontextmanager
-
 
 
 ml_model = {}
+
+
 @asynccontextmanager
-async def lifespan(app:FastAPI):
-    ml_model['model'] = joblib.load("Heart_disease.pkl")
-    ml_model['threshold'] = threshold = joblib.load("best_threshold.pkl")
+async def lifespan(app: FastAPI):
+    ml_model["model"] = joblib.load("Heart_disease.pkl")
+    ml_model["threshold"] = float(joblib.load("best_threshold.pkl"))
 
     yield
+
     ml_model.clear()
 
+
 app = FastAPI(lifespan=lifespan)
+
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"]
 )
 
+
 @app.get("/")
 def greet():
-    return {"Wellcom": "Heart Disease Checker!"}
+    return {"Welcome": "Heart Disease Checker!"}
+
 
 class HeartDiseaseApp(BaseModel):
+
     Age: int = Field(ge=1, le=120)
 
     Sex: Literal["M", "F"]
@@ -55,16 +63,25 @@ class HeartDiseaseApp(BaseModel):
 
 
 @app.post("/predict")
-def predict_heart(data:HeartDiseaseApp):
+def predict_heart(data: HeartDiseaseApp):
+
     input_data = pd.DataFrame([data.model_dump()])
 
-    probabilty = ml_model["model"].predict_proba(input_data)[:,1][0]
+    probability = float(
+        ml_model["model"].predict_proba(input_data)[0, 1]
+    )
 
-    prediction = int(probabilty >= ml_model["threshold"])
+    threshold = ml_model["threshold"]
+
+    prediction = int(probability >= threshold)
 
     return {
-        "default_probabilty": probabilty,
-        "default_ prediction": float(prediction),
-        "threshold": float(ml_model["threshold"]),
-        "result": "Heart Disease Detected" if prediction == 1 else "No Heart Disease Detected"
+        "default_probability": probability,
+        "default_prediction": prediction,
+        "threshold": threshold,
+        "result": (
+            "Heart Disease Detected"
+            if prediction == 1
+            else "No Heart Disease Detected"
+        )
     }
