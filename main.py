@@ -2,27 +2,21 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Literal
-from contextlib import asynccontextmanager
 import joblib
 import pandas as pd
+from pathlib import Path
 
+# File paths
+BASE_DIR = Path(__file__).resolve().parent
 
-ml_model = {}
+# Load ML model and threshold
+ml_model = joblib.load(BASE_DIR / "Heart_disease.pkl")
+threshold = float(joblib.load(BASE_DIR / "best_threshold.pkl"))
 
+# FastAPI app
+app = FastAPI()
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    ml_model["model"] = joblib.load("Heart_disease.pkl")
-    ml_model["threshold"] = float(joblib.load("best_threshold.pkl"))
-
-    yield
-
-    ml_model.clear()
-
-
-app = FastAPI(lifespan=lifespan)
-
-
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -32,11 +26,15 @@ app.add_middleware(
 )
 
 
+# Home route
 @app.get("/")
 def greet():
-    return {"Welcome": "Heart Disease Checker!"}
+    return {
+        "Welcome": "Heart Disease Checker!"
+    }
 
 
+# Input validation
 class HeartDiseaseApp(BaseModel):
 
     Age: int = Field(ge=1, le=120)
@@ -62,19 +60,22 @@ class HeartDiseaseApp(BaseModel):
     ST_Slope: Literal["Up", "Flat", "Down"]
 
 
+# Prediction route
 @app.post("/predict")
 def predict_heart(data: HeartDiseaseApp):
 
+    # Convert user input into DataFrame
     input_data = pd.DataFrame([data.model_dump()])
 
+    # Predict probability
     probability = float(
-        ml_model["model"].predict_proba(input_data)[0, 1]
+        ml_model.predict_proba(input_data)[0, 1]
     )
 
-    threshold = ml_model["threshold"]
-
+    # Apply custom threshold
     prediction = int(probability >= threshold)
 
+    # Return result
     return {
         "default_probability": probability,
         "default_prediction": prediction,
